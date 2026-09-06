@@ -40,6 +40,7 @@ alias onlyfans="tmoxpen onlyfans"
 alias debt="tmoxpen debt"
 alias fit="tmoxpen fit"
 alias pop="tmoxpen pop"
+alias picobricks="tmoxpen picobricks"
 alias V="/usr/bin/nvim"
 alias rk="~/.cargo/bin/rust-kanban"
 
