@@ -131,6 +131,14 @@ load_project() {
     session_name="debt_collector"
     path="$HOME/Documents/debt_collector"
     ;;
+  picobricks)
+    session_name="PicoBricks"
+    path="$HOME/PicoBricks/"
+    ;;
+  pico)
+    session_name="PicoBricks"
+    path="$HOME/PicoBricks/"
+    ;;
   fit)
     session_name="fit_municipality"
     path="$HOME/Documents/fit_municipality/feature-new-ui"
