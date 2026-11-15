@@ -31,16 +31,114 @@ in
   # makes anything from the pinned glibc-2.40 nixpkgs die with
   # "GLIBC_ABI_GNU2_TLS not found" — same class of bug as ghostty, qutebrowser
   # and polybar on this machine. Clearing it lets xclip use its own RPATH.
+  #
+  # The DISPLAY block below is equally load-bearing. tmoxpen is often run from an
+  # SSH login (`ssh golf` from juliett, then `tmoxpen pico`), so the tmux *server*
+  # inherits an environment with no DISPLAY and no XAUTHORITY. tmux then applies
+  # update-environment on attach, which does not just skip those variables — it
+  # records them as explicitly unset, so `tmux show-environment -t <session>`
+  # prints `-DISPLAY` / `-XAUTHORITY` and every pane in that session starts
+  # without them. xclip there dies with "Can't open display: (null)", and Neovim
+  # swallows the provider's failure, so a yank silently never leaves the buffer.
+  # Attaching later from a local ghostty does not repair it: the session env is
+  # only re-read when a pane is created, never for the nvim already running.
+  #
+  # So resolve the display from the X socket instead of trusting the environment.
   xdg.configFile."bvim-local/clipboard.lua".text = ''
+    if (vim.env.DISPLAY or "") == "" then
+      local socket = vim.fn.glob("/tmp/.X11-unix/X*", false, true)[1]
+      if socket then
+        vim.env.DISPLAY = ":" .. socket:match("X(%d+)$")
+      end
+    end
+    if (vim.env.XAUTHORITY or "") == "" then
+      local xauth = vim.fn.expand("~/.Xauthority")
+      if vim.uv.fs_stat(xauth) then
+        vim.env.XAUTHORITY = xauth
+      end
+    end
+
+    -- xclip and OSC 52 run together, because the two reach different clipboards:
+    --
+    --   xclip  -> this machine's X clipboard. Synergy's clipboardSharing picks it
+    --             up and carries it to the other screens on the next cursor
+    --             switch, so it only arrives once you move the cursor.
+    --   OSC 52 -> the clipboard of the terminal emulator actually in front of
+    --             you, immediately, even when that is a ghostty on another host
+    --             reached over ssh. tmux relays the escape rather than eating it
+    --             because set-clipboard is `external` and terminal-features
+    --             lists xterm* as clipboard-capable (both already the default).
+    --
+    -- A yank fires both. Paste prefers xclip: it is local and instant, whereas
+    -- OSC 52 paste has to query the terminal, blocks up to a second when nothing
+    -- answers, and makes ghostty prompt (clipboard-read defaults to `ask`). So
+    -- the OSC 52 read is only a fallback for when there is no X display at all.
+    local osc52 = require("vim.ui.clipboard.osc52")
+
+    -- `env -u LD_LIBRARY_PATH` is load-bearing, see the Nix comment above.
+    local function xclip(selection, ...)
+      return { "env", "-u", "LD_LIBRARY_PATH", "xclip", "-selection", selection, ... }
+    end
+
+    local function has_display()
+      return (vim.env.DISPLAY or "") ~= ""
+    end
+
+    local function copy(reg, selection)
+      local to_terminal = osc52.copy(reg)
+      return function(lines, regtype)
+        -- Isolated, so neither path can stop the other from running.
+        pcall(to_terminal, lines, regtype)
+        if not has_display() then
+          return
+        end
+        -- Deliberately not :wait()ed. xclip forks to keep owning the selection
+        -- and leaves stdout open in the child, so waiting on it can hang.
+        pcall(vim.system, xclip(selection), {
+          stdin = table.concat(lines, "\n"),
+          text = true,
+        }, function(res)
+          -- A silently failing xclip is what made this bug so hard to see.
+          if res.code ~= 0 then
+            vim.schedule(function()
+              vim.notify(
+                "clipboard: xclip exited " .. res.code .. " " .. (res.stderr or ""),
+                vim.log.levels.WARN
+              )
+            end)
+          end
+        end)
+      end
+    end
+
+    local function paste(reg, selection)
+      local from_terminal = osc52.paste(reg)
+      return function()
+        if has_display() then
+          -- `xclip -o` reads and exits, so waiting on this one is safe.
+          local ok, res = pcall(function()
+            return vim.system(xclip(selection, "-o"), { text = true }):wait(2000)
+          end)
+          if ok and res.code == 0 then
+            -- Keeping the trailing empty line matches what the command-based
+            -- provider returns (systemlist with keepempty), which is how
+            -- Neovim recovers the linewise regtype from its own cache.
+            return vim.split(res.stdout, "\n")
+          end
+        end
+        return from_terminal()
+      end
+    end
+
     vim.g.clipboard = {
-      name = "xclip",
+      name = "xclip+osc52",
       copy = {
-        ["+"] = { "env", "-u", "LD_LIBRARY_PATH", "xclip", "-selection", "clipboard" },
-        ["*"] = { "env", "-u", "LD_LIBRARY_PATH", "xclip", "-selection", "primary" },
+        ["+"] = copy("+", "clipboard"),
+        ["*"] = copy("*", "primary"),
       },
       paste = {
-        ["+"] = { "env", "-u", "LD_LIBRARY_PATH", "xclip", "-selection", "clipboard", "-o" },
-        ["*"] = { "env", "-u", "LD_LIBRARY_PATH", "xclip", "-selection", "primary", "-o" },
+        ["+"] = paste("+", "clipboard"),
+        ["*"] = paste("*", "primary"),
       },
       cache_enabled = 0,
     }
