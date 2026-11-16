@@ -1,7 +1,10 @@
 { config, pkgs, lib, ... }:
 
 {
-  imports = [ ./modules/homebrew.nix ];
+  imports = [
+    ./modules/homebrew.nix
+    ./modules/performance.nix
+  ];
 
   nix.package = pkgs.nixVersions.latest;
   nix.enable = false;
