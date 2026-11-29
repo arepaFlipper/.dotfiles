@@ -13,8 +13,38 @@ config.set('content.javascript.clipboard', "access-paste", "https://chatgpt.com"
 config.set('content.javascript.enabled', True, 'https://*.trustedsite.com/*')  # Enable JS for specific sites
 
 # Search engines
+from urllib.parse import quote
+
+# Prompt for `:open doc <topic>`, matching the emoji-driven style of my notes.
+# qutebrowser fills {} with the topic, so the prompt itself must not contain braces.
+DOC_PROMPT = quote(
+    "Explain {} as a Markdown note for my Obsidian vault. Format rules: "
+    "1) Start EVERY line with an emoji that classifies it: "
+    "💬 definition or fact"
+    "👁️‍🗨️ insight or observation"
+    "👔 professional observation fact or advice, "
+    "👍 pro"
+    "👎 con"
+    "⚠️ pitfall"
+    "🔑 key point"
+    "🥄 example (e.g.:)"
+    "👆 clarifies the line or block above"
+    "🧰 tool or feature"
+    "⚙️ behavioral explanation of how it works, "
+    "🔗 link"
+    "🌈 analogy situations, compared with real life to explain the topic"
+    "📚 bold list header like **Key concepts**:."
+    "☣️ risk of using  🦺 safety measures(when explaining cybersecurity topics),"
+    "3) One short idea per line, no long paragraphs; nested bullet lists whose items start with a themed emoji. "
+    "5) Add mermaid diagrams (flowchart, sequenceDiagram, subgraphs) with emojis inside node labels, "
+    "edge labels and subgraph titles, using quoted labels and <br/> for line breaks. "
+    "6) Add short code examples runnable in execute-code obsidian plugin when relevant.",
+    safe='{}',
+)
+
 c.url.searchengines = {
     'DEFAULT': 'https://www.google.com/search?q={}',
+    'doc': 'https://www.google.com/search?udm=50&q=' + DOC_PROMPT,
     'ddg': 'https://duckduckgo.com/?q={}',
     'wiki': 'https://en.wikipedia.org/wiki/{}',
     'nix': 'https://search.nixos.org/packages?channel=26.05&from=0&size=50&sort=relevance&type=packages&query={}',
