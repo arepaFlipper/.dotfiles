@@ -38,7 +38,6 @@
     extraGroups = [ "networkmanager" "wheel" "docker" "kvm" "adbusers" ];
     shell = pkgs.zsh;
 		packages = [
-			pkgs.ghostty
 			pkgs.zoxide
 			pkgs.qutebrowser
 			pkgs.home-manager
