@@ -53,6 +53,22 @@ in
       pkgs.tree-sitter
       pkgs.nodejs # some grammars generate from a JS grammar.js
     ];
+
+    # rust-analyzer needs the std library *sources* to know what `Vec`,
+    # `Option`, etc. are -- without them hover (`K`) on any std item is empty
+    # and its log says "can't load standard library, try installing `rust-src`".
+    # The toolchain here is pacman's `rust`, whose sysroot (/usr) ships no
+    # sources (Arch splits them into `rust-src`). Point rust-analyzer at
+    # nixpkgs' copy instead. Set on the nvim wrapper, so it reaches the
+    # rust-analyzer that Neovim spawns without needing a re-login, and
+    # --set-default so an explicit RUST_SRC_PATH in the shell still wins.
+    #
+    # Caveat: these are nixpkgs' std sources, which can trail pacman's rustc by
+    # a release. Fine for hover/goto/completion; if you ever see std APIs that
+    # are newer than this, install pacman's `rust-src` and drop this line.
+    extraWrapperArgs = [
+      "--set-default" "RUST_SRC_PATH" "${pkgs.rustPlatform.rustLibSrc}"
+    ];
   };
 
   # OS-specific clipboard config, sourced by bvim's lua/config/options.lua.

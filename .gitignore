@@ -18,3 +18,4 @@ yazi/.config/yazi/keymap.toml-1780739738678217
 i3/.config/polybar/colors.ini
 tmux/plugins
 neovim/.config/bvim/spell/en.utf-8.add.spl
+neovim/.config/nvim/init.lua
