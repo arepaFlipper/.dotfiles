@@ -1,8 +1,25 @@
 -- GitHub Copilot inline suggestions (ghost text), replacing Codeium/windsurf.vim
 -- (Codeium discontinued third-party editor access in November 2026).
 -- First use: run `:Copilot auth` once to sign in with GitHub.
--- Lazy-loaded on InsertEnter so the Node-based language server only starts
--- when you actually start typing.
+-- Off by default: nothing loads until <leader>ac (or a `:Copilot` command).
+-- <leader>ac then toggles it; disabling stops the language server (frees RAM).
+local function toggle()
+  if not package.loaded["copilot"] then
+    -- First use: loading the plugin runs setup, which enables it.
+    require("lazy").load({ plugins = { "copilot.lua" } })
+    vim.notify("Copilot enabled", vim.log.levels.INFO)
+    return
+  end
+  local command = require("copilot.command")
+  if require("copilot.client").is_disabled() then
+    command.enable()
+    vim.notify("Copilot enabled", vim.log.levels.INFO)
+  else
+    command.disable()
+    vim.notify("Copilot disabled", vim.log.levels.INFO)
+  end
+end
+
 local function suggestion()
   return require("copilot.suggestion")
 end
@@ -22,7 +39,10 @@ return {
   {
     "zbirenbaum/copilot.lua",
     cmd = "Copilot",
-    event = "InsertEnter",
+    init = function()
+      -- Defined in init (not `keys`) so the mapping exists without loading the plugin.
+      vim.keymap.set("n", "<leader>ac", toggle, { desc = "Copilot: toggle" })
+    end,
     opts = {
       panel = { enabled = false },
       suggestion = {
