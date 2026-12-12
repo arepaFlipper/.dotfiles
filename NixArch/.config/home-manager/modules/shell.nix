@@ -34,6 +34,12 @@ in {
             export SHELL="$HOME/.nix-profile/bin/zsh"
             exec "$HOME/.nix-profile/bin/zsh"
         fi
+
+        # Source private API keys if present
+        if [[ -f "$HOME/.config/secrets/gemini.env" ]]; then
+          source "$HOME/.config/secrets/gemini.env"
+          export GOOGLE_GENERATIVE_AI_API_KEY="$GEMINI_API_KEY"
+        fi
       '';
     };
 

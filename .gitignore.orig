@@ -1,0 +1,24 @@
+lazygit/.config/lazygit/state.yml
+Obsidian/.config/obsidian/*
+!Obsidian/.config/obsidian/obsidian.json
+
+
+.obsidian
+neovim/.config/devaslife/.luarc.json
+
+**.swp
+cursors/.icons/catppuccin-mocha-sky-cursors
+**/lazyvim.json
+**/lazy-lock.json
+**.lock
+!MacOS/.config/nix/flake.lock
+!NixArch/.config/home-manager/flake.lock
+Synergy/.var/app/com.symless.synergy/config/Synergy/synergyCert.pem
+yazi/.config/yazi/keymap.toml-1780739738678217
+i3/.config/polybar/colors.ini
+<<<<<<< HEAD
+tmux/plugins
+neovim/.config/bvim/spell/en.utf-8.add.spl
+=======
+i3/.config/polybar/colors.ini
+>>>>>>> Arch
