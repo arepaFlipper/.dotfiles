@@ -14,9 +14,20 @@ in
     enable = true;
     package = pkgs.neovim-unwrapped;
     defaultEditor = true;
+    # Tools Neovim shells out to, put on its PATH. Not plugins -- lazy.nvim
+    # owns those, so `pkgs.vimPlugins.*` here did nothing but add a store path
+    # full of Lua to $PATH.
+    #
+    # nvim-treesitter's `main` branch builds every parser with the tree-sitter
+    # CLI (`tree-sitter generate` + `tree-sitter build`) and a C compiler; with
+    # neither on PATH, `:TSInstall` fails and treesitter is quietly dead for
+    # any filetype outside the prebuilt set. Mason happens to have a copy of
+    # the CLI on this machine, which is exactly the out-of-band state this
+    # module exists to avoid.
     extraPackages = [
       pkgs.gcc
-      pkgs.vimPlugins.nvim-treesitter
+      pkgs.tree-sitter
+      pkgs.nodejs # some grammars generate from a JS grammar.js
     ];
   };
 
