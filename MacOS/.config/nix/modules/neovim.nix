@@ -25,7 +25,9 @@ in
   '';
 
   # OS-specific plugin overrides, sourced by bvim's lua/config/lazy.lua.
-  # NixArch: use the gruvbox colorscheme instead of LazyVim's tokyonight default.
+  # macOS: use the onenord colorscheme instead of LazyVim's tokyonight default.
+  # (Copilot lives in bvim's lua/plugins/copilot.lua and is already lazy-loaded
+  # on InsertEnter, so no per-OS override is needed for it.)
   xdg.configFile."bvim-local/plugins.lua".text = ''
     return {
       { "rmehri01/onenord.nvim", priority = 1000, lazy = false, opts = {} },

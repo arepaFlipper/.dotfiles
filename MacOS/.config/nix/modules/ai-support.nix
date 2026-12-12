@@ -5,7 +5,6 @@
     codex
     unstable-pkgs.opencode
   ];
-
   home.file."opencode.config" = {
     source = "${config.home.homeDirectory}/.dotfiles/opencode/.config/opencode/opencode.jsonc";
     target = "${config.home.homeDirectory}/.config/opencode/opencode.jsonc";

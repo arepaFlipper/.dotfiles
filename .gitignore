@@ -15,4 +15,5 @@ cursors/.icons/catppuccin-mocha-sky-cursors
 Synergy/.var/app/com.symless.synergy/config/Synergy/synergyCert.pem
 yazi/.config/yazi/keymap.toml-1780739738678217
 i3/.config/polybar/colors.ini
-i3/.config/polybar/colors.ini
+tmux/plugins
+neovim/.config/bvim/spell/en.utf-8.add.spl
