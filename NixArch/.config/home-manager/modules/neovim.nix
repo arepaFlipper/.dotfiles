@@ -3,8 +3,16 @@ let
   unstable = import <nixos-unstable> { config = { allowUnfree = true; }; };
 in
 {
+  # No bare `neovim-unwrapped` here: `programs.neovim` below already puts an
+  # `nvim` on PATH (the wrapper around that same derivation), so listing it
+  # again only created a second bin/nvim competing for the profile link. The
+  # wrapper won, which is why this module's options govern the editor you
+  # actually run -- but relying on which side of a collision wins is not a
+  # configuration. Change the editor via `programs.neovim`, not here.
+  #
+  # Note this differs from MacOS/.config/nix/modules/neovim.nix, which really
+  # does install the plain package and skips `programs.neovim` entirely.
   home.packages = with pkgs; [
-    neovim-unwrapped
     gcc
     gnumake
     xclip # clipboard provider for bvim (see xdg.configFile below)
@@ -14,6 +22,22 @@ in
     enable = true;
     package = pkgs.neovim-unwrapped;
     defaultEditor = true;
+
+    # Adopting home-manager's new (26.05) defaults explicitly, rather than
+    # riding the legacy `true` that home.stateVersion = "25.05" still grants us
+    # -- that legacy path is what emits the withRuby/withPython3 eval warnings.
+    #
+    # `false` is correct here, not merely quieter: nothing in bvim touches
+    # either provider. There is no `python3_host_prog`/`ruby_host_prog`, no
+    # `vim.g.loaded_*_provider`, and no plugin in lazy-lock.json that needs
+    # them. They were only ever pulling a ruby gem env (the wrapper exported
+    # GEM_HOME) and pynvim into the profile for nothing.
+    #
+    # If a future plugin does want python3, flip this back rather than
+    # installing pynvim by hand -- the wrapper is what sets the host prog.
+    withRuby = false;
+    withPython3 = false;
+
     # Tools Neovim shells out to, put on its PATH. Not plugins -- lazy.nvim
     # owns those, so `pkgs.vimPlugins.*` here did nothing but add a store path
     # full of Lua to $PATH.
