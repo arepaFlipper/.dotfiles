@@ -24,6 +24,9 @@
     enable = true;
     package = pkgs.neovim-unwrapped;
     defaultEditor = true;
+    # Keep pre-26.05 behavior: build the Ruby and Python3 providers.
+    withRuby = true;
+    withPython3 = true;
     extraPackages = [
       pkgs.gcc
       pkgs.vimPlugins.nvim-treesitter

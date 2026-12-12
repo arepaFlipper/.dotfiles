@@ -14,6 +14,8 @@
     gtk3.extraConfig = {
       gtk-application-prefer-dark-theme = 1;
     };
+    # Keep pre-26.05 behavior (gtk4 theme follows gtk.theme).
+    gtk4.theme = config.gtk.theme;
     gtk4.extraConfig = {
       gtk-application-prefer-dark-theme = 1;
     };

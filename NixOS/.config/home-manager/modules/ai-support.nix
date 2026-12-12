@@ -7,7 +7,7 @@
     codex
     unstable-pkgs.claude-code
     unstable-pkgs.antigravity-cli
-    inputs.hermes-agent.packages.${pkgs.system}.default
+    inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.default
     unstable-pkgs.opencode
   ];
 
