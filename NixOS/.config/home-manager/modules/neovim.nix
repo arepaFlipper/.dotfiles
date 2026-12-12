@@ -28,7 +28,7 @@
       pkgs.gcc
       pkgs.vimPlugins.nvim-treesitter
     ];
-    extraLuaConfig = ''
+    initLua = ''
       -- Add your Lua configuration here
     '';
   };

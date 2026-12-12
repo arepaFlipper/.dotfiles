@@ -35,7 +35,7 @@
   users.users.cris = {
     isNormalUser = true;
     description = "cris";
-    extraGroups = [ "networkmanager" "wheel" "docker" "kvm" "adbusers" ];
+    extraGroups = [ "networkmanager" "wheel" "docker" "kvm" ];
     shell = pkgs.zsh;
 		packages = [
 			pkgs.zoxide
@@ -102,7 +102,7 @@
 		wget
 		tmux
 		git
-		nodejs_20
+		nodejs_22
 		docker
 		docker-compose
 		flatpak
@@ -189,8 +189,6 @@
 		enable = true;
 	};
 
-  # android SDK
-  programs.adb.enable = true;
 
   programs.xss-lock.enable = false;
   security.pam.services.i3lock = {
@@ -211,6 +209,6 @@
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
 	nix.settings.allowed-users = ["cris"];
 	nix.settings.trusted-users = ["root" "cris"];
-  system.stateVersion = "26.05";
+  system.stateVersion = "26.11";
 }
 

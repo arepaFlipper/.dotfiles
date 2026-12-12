@@ -21,12 +21,12 @@
 
   qt = {
     enable = true;
-    platformTheme.name = "gtk";
     style.name = "adwaita-dark";
     style.package = pkgs.adwaita-qt;
   };
 
   home.pointerCursor = {
+    enable = true;
     name = "catppuccin-frappe-yellow-cursors";
     package = pkgs.catppuccin-cursors;
     size = 40;

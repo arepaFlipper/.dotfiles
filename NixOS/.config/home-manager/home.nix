@@ -56,11 +56,10 @@ in
     ripgrep
     ffmpeg
     yt-dlp
-    nodePackages_latest.nodejs
+    nodejs_latest
     scrcpy
     telegram-desktop
 
-    android-udev-rules
 
     libreoffice
     # # It is sometimes useful to fine-tune packages, for example, by applying
