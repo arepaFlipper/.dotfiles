@@ -74,6 +74,9 @@ in {
       # our own file here overrides just the theme. Other machines use their
       # own theme file (e.g. dracula, gruvbox, catppuccin) the same way.
       set-environment -g TMUX_CONF_LOCAL "$HOME/.dotfiles/tmux/everforest.tmux.conf.local"
+      # Point GUI apps at GDM's X server even when tmux was started over SSH.
+      set-environment -g DISPLAY ":0"
+      set-environment -g XAUTHORITY "/run/user/1000/gdm/Xauthority"
       source $HOME/.dotfiles/tmux/.tmux.conf
     '';
     baseIndex = 1;
