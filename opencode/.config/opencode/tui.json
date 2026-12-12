@@ -13,5 +13,15 @@
       "ctrl+c",
       "ctrl+d"
     ]
+  },
+  "input": {
+    "buffer": {
+      "home": "shift+home",
+      "end": "shift+end"
+    },
+    "line": {
+      "home": "home,ctrl+a",
+      "end": "end,ctrl+e"
+    }
   }
 }
